@@ -22,7 +22,7 @@ h2{font-size:22px;line-height:1.2;color:var(--ink);margin-bottom:6px;text-wrap:b
 .r{color:var(--rd)}.g{color:var(--gr)}.o{color:var(--or)}
 .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;padding:13px;margin-top:10px;min-height:46px}.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;min-height:88px;resize:vertical}
-.f{display:grid;grid-template-columns:1fr 128px;gap:7px 10px;align-items:center;font-size:15px}.f input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;text-align:right;font-weight:700;min-height:38px}
+.f{display:grid;grid-template-columns:1fr 156px;gap:9px 10px;align-items:center;font-size:15px}.f label small{display:block;color:var(--mut);font-size:13px;min-height:17px}.f select{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:7px 6px;font-weight:700;min-height:40px;background:#fff;color:inherit;font:inherit}.f input{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:7px 9px;text-align:right;font-weight:700;min-height:38px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #E6EEEC;font-variant-numeric:tabular-nums}.row:last-child{border:0}
 .opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;margin:9px 0}.opt[aria-pressed=true]{border-color:var(--ink);background:var(--tint);box-shadow:inset 0 0 0 1px var(--ink)}
 .opt b{display:block;font-size:16.5px;color:var(--ink)}.tag{float:right;font-size:12px;font-weight:700;color:var(--gr);background:var(--grt);border-radius:20px;padding:2px 9px}
@@ -36,12 +36,12 @@ svg text{font-family:inherit}
 .foot{font-size:12.5px;color:var(--mut);margin-top:12px}
 .said{border-radius:13px;padding:12px 14px;margin:12px 0 4px;font-size:15px;background:var(--grt);animation:in .35s ease}.said.ask{background:var(--ort)}.said b{color:var(--ink)}.said p+p{margin-top:6px}@keyframes in{from{opacity:0;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.said{animation:none}}
 .f .need{border-color:#D98324;background:var(--ort)}.f .need::placeholder{color:var(--or);font-weight:700}
-.ch{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.ch button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:13.5px;min-height:34px;color:var(--ink)}
+.ch{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.ch button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.say{display:block;width:100%;text-align:left;border:1px dashed #9DB8B3;background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14.5px;min-height:44px}.say[aria-pressed=true]{border-style:solid;border-color:var(--ink);background:var(--tint)}input[type=range]{width:100%;accent-color:var(--ink);min-height:36px}.ch button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:13.5px;min-height:34px;color:var(--ink)}
 @media(max-width:860px){.wrap{display:block;padding:0}.side{display:none}.phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}}
 </style></head><body>
 <div class="wrap"><section class="side"><h1>WaqtPar</h1><p><b>Your goal, on its date.</b> A concept for Groww: it plans one near goal, says honestly if it falls short, and asks before anything changes.</p>
-<ol><li>Type a goal, or keep Aarav’s bike</li><li>See the gap, then pick how to close it</li><li>Open <b>Moments</b>: crash the market, raise the price, lose the job</li><li>Paste a stock tip in <b>Check a tip</b></li></ol>
-<p class="s">Every rupee is worked out live by the same rule engine used in our deck. The goal reader here is a small on-device stand-in for the AI model. No login, and nothing you type leaves this page.</p>
+<ol><li>Tap an item and fill in your numbers, or keep Aarav’s bike</li><li>See the gap, then pick how to close it</li><li>Open <b>Moments</b>: crash the market, raise the price, lose the job</li><li>Tap a stock tip in <b>Check a tip</b></li></ol>
+<p class="s">Every rupee is worked out live by the same rule engine used in our deck. This demo has no live AI: sample sentences and tips show what it would do. No login, and nothing you type leaves this page.</p>
 <p class="s">Team Orca, IIT Patna · PMx 2027 Round 1. Student concept, not affiliated with Groww. Hypothetical returns: savings 3%, debt funds 7%. Not investment advice.</p></section>
 <div class="phone"><div class="top"><b>WaqtPar</b><button class="lang" id="lang">हिंदी</button></div><main id="main" tabindex="-1"></main><nav id="nav" aria-label="Main"></nav></div></div>
 <script>/* WaqtPar allocation engine. Fixed rules, no AI. Same file runs the prototype, the tests and the deck numbers. */
@@ -68,26 +68,27 @@ function run(o){ // {n,from,pot:{s,d,e},m,rs,rd,re,skip:[],eqPath,trace}
   return {total:s+d+e,trace:tr};
 }
 const split=(S,m,eq)=>{const s=Math.min(m,S);return{s,d:S-s-(eq||0),e:eq||0};};
-function need(o){ // smallest instalment (step 50) that lands on target
-  for(let m=0;m<=200000;m+=(o.step||R.step)){const pot=o.pot||split(o.S,m,o.eq);
-    if(run({...o,pot,m}).total>=o.target-0.5)return m;} return null;}
+function need(o){ // smallest instalment, in steps, that lands on target; works at any size
+  const step=o.step||R.step,ok=k=>{const m=k*step,pot=o.pot||split(o.S,m,o.eq);return run({...o,pot,m}).total>=o.target-0.5;};
+  if(ok(0))return 0;let hi=1;while(!ok(hi)){hi*=2;if(hi*step>1e11)return null;}let lo=hi>>1;
+  while(hi-lo>1){const k=(lo+hi)>>1;ok(k)?hi=k:lo=k;}return hi*step;}
 function equityCap(S,n,spare){ // most equity a user may opt into
   const horizon=S*Math.max(0,Math.min(0.30,0.0125*(n-R.last)));
   return Math.max(0,Math.min(horizon,spare*R.last/R.stress));}
 function plan(u){ // u:{p0,infl,n,S,m,limit}
   const g={p0:u.p0,infl:u.infl}, target=price(g,u.n);
   const pure=(r,m)=>u.S*Math.pow(1+r,u.n/12)+m*((Math.pow(1+r,u.n/12)-1)/(mf(r)-1));
-  const safe=pure(R.debt,u.m), gap=target-safe;
+  const real=k=>run({n:k,pot:split(u.S,u.m,0),m:u.m}).total, asis=real(u.n); // same month loop as the plan itself
+  let safe=pure(R.debt,u.m); if(safe>=target&&asis<target-0.5)safe=asis; const gap=target-safe;
   const m=Math.max(need({n:u.n,S:u.S,target}),need({n:u.n,S:u.S,target,rd:R.debt-R.cushion}));
   let lo=0,hi=1;for(let i=0;i<60;i++){const x=(lo+hi)/2;pure(x,u.m)<target?lo=x:hi=x;}
-  let late=u.n;while(pureAt(u,late)<price(g,late)&&late<120)late++;
+  let late=u.n;while(real(late)<price(g,late)-0.5&&late<120)late++;
   const rec=m<=u.m?u.m:m;
   const pot=split(u.S,rec,0), r=run({n:u.n,pot,m:rec});
   return{target,safe,gap,min:need({n:u.n,S:u.S,target}),rec,pot,land:r.total,trace:r.trace,reqReturn:hi,
-    late,cheaper:safe/Math.pow(1+u.infl,u.n/12),allEquity:pure(R.equityGuess,u.m),pure,
-    cap:rec<=u.limit?equityCap(u.S,u.n,u.limit-rec):0,g};
+    late,cheaper:asis/Math.pow(1+u.infl,u.n/12),asis,allEquity:pure(R.equityGuess,u.m),pure,
+    cap:rec<=u.limit?Math.min(pot.d,equityCap(u.S,u.n,u.limit-rec)):0,g};
 }
-function pureAt(u,n){const r=R.debt;return u.S*Math.pow(1+r,n/12)+u.m*((Math.pow(1+r,n/12)-1)/(mf(r)-1));}
 /* ---- decisions: act only if the plan misses, otherwise hold ---- */
 const sum=x=>x.s+x.d+x.e;
 function soonest(o){ // first month k where the pot covers the price that month
@@ -104,12 +105,13 @@ function decide(c,ev){ // c:{u,m,eq}
   const paused=ev==='job'?2:0, inst=x=>(k=>k<=t+paused?(paused?0:x):x);
   const pa=k=>price(g,k), target=pa(n);
   const land=(k,x)=>run({n:k,from:t,pot:at,m:inst(x),rd}).total;
-  const needAt=k=>{for(let x=0;x<=200000;x+=R.step)if(land(k,x)>=pa(k)-0.5)return x;return null;};
+  const needAt=k=>{const ok=q=>land(k,q*R.step)>=pa(k)-0.5;if(ok(0))return 0;let hi=1;while(!ok(hi)){hi*=2;if(hi*R.step>1e11)return null;}let lo=hi>>1;while(hi-lo>1){const q=(lo+hi)>>1;ok(q)?hi=q:lo=q;}return hi*R.step;};
   const now=land(n,m), res={ev,t,target0:price(g0,n),target,land0:before.total,land:now,short:target-now,at,opts:[],rd};
   const soon=(x)=>{for(let k=t+paused+1;k<=n+36;k++)if(land(k,x)>=pa(k)-0.5)return k;return null;};
   const less=needAt(n), covered=now>=target-0.5;
   res.need=less; if(ev==='rally'&&eq>0){const v=eq*1.25;res.from={s:at.s,d:at.d-v,e:v};res.moved=v;}
-  if(ev==='raise'){const x=Math.min(u.limit+1000,m+1000);const k=soon(x);res.kind='ask';
+  const extra=Math.max(500,Math.round(m*0.3/500)*500),early=ev==='raise'?soon(m+extra):null;res.extra=extra;
+  if(ev==='raise'&&early&&early<n){const x=m+extra,k=early;res.kind='ask';
     res.opts=[{id:'sooner',m:x,n:k,land:land(k,x),target:pa(k),rec:true},{id:'same',m,n,land:now,target}];}
   else if(covered&&(ev==='gst'||(ev==='rally'&&eq>0))){const k=soon(m);res.kind='ask';
     res.opts=[{id:'less',m:less,n,land:land(n,less),target,rec:ev==='rally'},k<n?{id:'sooner',m,n:k,land:land(k,m),target:pa(k),rec:ev==='gst'}:{id:'keep',m,n,land:now,target}];}
@@ -119,7 +121,7 @@ function decide(c,ev){ // c:{u,m,eq}
   else{res.kind='ask';
     if(less!=null&&less<=u.limit)res.opts.push({id:'topup',m:less,n,land:land(n,less),target,rec:true});
     else{let k=n+1;while(needAt(k)>u.limit&&k<n+36)k++;const x=needAt(k);res.opts.push({id:'later',m:x,n:k,land:land(k,x),target:pa(k),rec:true});}
-    const k2=soon(m);if(k2&&!(res.opts[0].n===k2&&res.opts[0].m===m))res.opts.push({id:'later',m,n:k2,land:land(k2,m),target:pa(k2)});
+    const k2=soon(m);if(k2&&!(res.opts[0].n===k2&&res.opts[0].m===m))res.opts.push({id:k2<n?'sooner':'later',m,n:k2,land:land(k2,m),target:pa(k2)});
     res.opts.push({id:'cheaper',m,n,land:now,target:now,today:now/(target/u.p0)});}
   // what a fixed 60:40 mix would have done with the same instalment
   let e=u.S*0.6,d=u.S*0.4,lost=0;for(let k=1;k<=n;k++){const f=mf(R.equityGuess);if(ev==='dip'&&k===t){lost=e*f*0.15;e*=f*0.85;}else e*=f;d*=mf(R.debt);const z=e+d+m;e=z*0.6;d=z*0.4;}
@@ -132,50 +134,11 @@ const api={R,mf,price,run,split,need,equityCap,plan,decide,backtest,EVENTS,sum};
 if(typeof module!=='undefined')module.exports=api; root.WP=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script>
-<script>/* Goal reader: an on-page stand-in for the AI model. Returns only what it found; never fills gaps with sample numbers. */
-(function(root){
-const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,ek:1,teen:3,char:4,paanch:5,panch:5,das:10,bees:20,pachas:50,'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'दस':10,'बीस':20,'पचास':50};
-const UNIT='crores?|cr|करोड़|lakhs?|lacs?|lac|लाख|million|mn|hazaar|hazar|hajar|हज़ार|हजार|thousand|k|l';
-const DUR='saal|sal|years?|yrs?|साल|months?|mahine|mahino|mahina|महीने|महीना|महीनों';
-const mult=q=>/^cr|करोड़/.test(q)?1e7:/^(million|mn)/.test(q)?1e6:/^(lakh|lac|l$|लाख)/.test(q)?1e5:q?1e3:1;
-const NAMES=[[/camera|कैमरा/,'Camera'],[/laptop|macbook|लैपटॉप/,'Laptop'],[/scooty|scooter|activa/,'Scooter'],[/bike|motorcycle|bullet|बाइक/,'Bike'],[/\bcar\b|गाड़ी/,'Car'],[/iphone|phone|mobile|फ़ोन|फोन/,'Phone'],[/shaadi|shadi|wedding|marriage|शादी/,'Wedding share'],[/trip|goa|travel|vacation|holiday|tour|यात्रा/,'Trip'],[/course|certif|class|degree|कोर्स/,'Course'],[/deposit|\brent\b/,'Flat deposit'],[/\btv\b|television/,'TV'],[/ps5|playstation|console/,'Console'],[/watch|घड़ी/,'Watch'],[/guitar/,'Guitar'],[/house|home|flat|घर/,'House'],[/gold|jewel|सोना/,'Jewellery']];
-const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-function read(s){
-  let t=' '+String(s).toLowerCase().replace(/(\d),(?=\d)/g,'$1').replace(/₹|\brs\.?|\binr\b|\brupees?\b|\brupaye\b|रुपये|रुपए/g,' ').replace(/[,;!?।]/g,' , ').replace(/\.(?=\s|$)/g,' . ').replace(/\s+/g,' ')+' ';
-  t=t.replace(/\b(dedh|डेढ़)\s+(saal|साल)/g,'18 months').replace(/\bdo (saal|lakh|hazaar|hazar|mahine)/g,'2 $1').replace(/half a year|aadha saal/g,'6 months').replace(/next year|agle saal|अगले साल/g,'12 months').replace(/\b(a|one) year\b(?! ago)/g,m=>/one/.test(m)?'1 year':'1 year');
-  t=t.replace(new RegExp('(^|\\s)('+Object.keys(W).join('|')+')(?=\\s+(?:'+UNIT+'|'+DUR+')(?:\\s|$))','g'),(m,a,w)=>a+W[w]);
-  const g={},note=[];
-  const nm=NAMES.find(z=>z[0].test(t));if(nm)g.name=nm[1];
-  const wealth=/millionaire|crorepati|karodpati|lakhpati|billionaire|करोड़पति|लखपति|\brich\b|ameer|अमीर|wealth|retire|financial(ly)? (free|independen)|passive income/.test(t);
-  // time
-  const d=t.match(/(\d+(?:\.\d+)?)\s*(?:-|to)?\s*(saal|sal|years?|yrs?|साल)(?=\s)/),mo=t.match(/(\d+)\s*(months?|mahine|mahino|mahina|महीने|महीना|महीनों)(?=\s)/);
-  if(d)g.n=Math.round(d[1]*12);if(mo)g.n=(d&&d.index<mo.index&&mo.index-d.index<22?g.n:0)+ +mo[1];
-  if(g.n==null){const b=t.match(/\b(?:by|before|in|till|until|tak)\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s*(20\d\d)?/);if(b){let k=MON.indexOf(b[1])+((+b[2]||2027)-2027)*12;if(!b[2]&&k<3)k+=12;if(k>0)g.n=k;}}
-  // money
-  const re=new RegExp('(\\d+(?:\\.\\d+)?)\\s*(?:('+UNIT+')(?=\\s))?','g');let x;const v=[];
-  while(x=re.exec(t)){const q=x[2]||'',end=x.index+x[0].length,aft=t.slice(end,end+30),bef=t.slice(Math.max(0,x.index-34),x.index);
-    if(!q&&new RegExp('^\\s*(?:'+DUR+'|%|percent)(?=\\s)').test(aft))continue;const a=+x[1]*mult(q);if(!q&&/^20[23]\d$/.test(x[1])&&/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|by|in)[a-z]*\s*$/.test(bef))continue;if(a<100)continue;v.push({a,b:bef,c:aft});}
-  const near=z=>z.b.split(/ , | \. | and | aur | but | और /).pop(),after=z=>z.c.split(/ , | \. | and | aur | but | और /)[0];
-  const take=(k,f)=>{const i=v.findIndex(f);if(i>=0){g[k]=v[i].a;v.splice(i,1);}};
-  take('pay',z=>/salary|earn|income|kama|tankhwa|stipend|तनख्वाह|कमाता|कमाती|वेतन/.test(near(z)+after(z))&&!/save|bach|add/.test(near(z)));
-  take('m',z=>/(har mahin\w*|every month|monthly|each month|per month|हर महीन\S*)/.test(near(z))||/^\s*(?:(?:a|per|every|each|\/)\s*(?:month|mahin)|monthly|har mahin|p\.?m\b|हर महीन|महीना)/.test(z.c));
-  take('S',z=>/\b(have|saved|savings?|got|already|currently|paas|jama|rakhe?)\b|पास|जमा/.test(near(z))||/^\s*(?:saved|in savings|already|in (?:my )?(?:bank|account)|hai mere|hain mere|mere paas|paas|jama|है मेरे|मेरे पास|जमा)/.test(z.c));
-  if(v.length>1)take('S',z=>/^\s*(hai|hain|है|हैं)\b/.test(z.c)&&z.a<Math.max(...v.map(y=>y.a)));
-  if(v.length)g.p0=Math.max(...v.map(z=>z.a));
-  if(wealth&&!g.name&&!g.p0){if(/crorepati|karodpati|करोड़पति/.test(t))g.p0=1e7;else if(/millionaire/.test(t))g.p0=1e6;else if(/lakhpati|लखपति/.test(t))g.p0=1e5;else if(/billionaire/.test(t))g.p0=1e9;}
-  if(g.m==null&&/\b(0|zero|nothing) (?:a|per|every|each) month/.test(t))g.m=0;
-  const none=/\b(no|zero|nothing|0) (savings?|money saved)|nothing saved|haven'?t saved|kuch nahi/.test(t);if(none&&g.S==null)g.S=0;
-  const big=wealth&&!g.name||g.name==='House'||(g.p0||0)>3e6||(g.n||0)>36;
-  const got=['p0','n','S','m'].filter(k=>g[k]!=null),miss=['p0','n','S','m'].filter(k=>g[k]==null);
-  return{g,got,miss,big:!!big,wealth:wealth&&!g.name,empty:!got.length&&!g.name&&!wealth};}
-root.readGoal=read;if(typeof module!=='undefined')module.exports=read;
-})(typeof window!=='undefined'?window:globalThis);
-</script>
 <script>
 const SER=[3494.06,3437.41,2914.91,3092.11,3305.58,3492.13,3649.43,3868.61,3910.18,4037.06,4083.74,3731.13,3947.28,4184.39,4222.17,4474.18,4301.36,4659.92,5456.62,5748.58,5963.57,5756.35,5201.56,4769.5,4901.91,5028.66,4463.79,4124.6,4417.12,4206.69,3210.22,2834.79,2895.8,2854.36,2819.21,2802.27,3359.83,3957.96,4436.37,4343.1,4571.11,4859.31,4994.11,4953.54,5099.74,5156.22,4839.57,5178.15,5294.76,5052.97,5187.78,5359.75,5457.24,5811.48,6096.11,6055.33,5971.32,5782.71,5400.92,5538.42,5839.09,5492.2,5472.64,5596.59,5076.74,5015.58,5060.02,5004.28,4782.36,4920.02,5409.09,5298.48,5254.48,4966.51,5074.21,5222.01,5329.72,5485.27,5688.63,5679.62,5890.96,6023.12,5893.59,5782.26,5699.76,6064.52,5782.08,5909.24,5510.44,5797.48,6083.87,6128.64,6246.87,6223.16,6098.74,6507.98,6754.74,7083.16,7542.84,7676.76,7787.35,8053.53,7953.11,8417.06,8309.87,8517.77,8750.44,8664.06,8524.01,8300.81,8195.61,8479.52,8309.92,7814.89,8172.32,7887.64,7802.64,7535.89,7199.87,7550.1,7786.52,7871.86,8191.2,8505.61,8640.42,8783.33,8666.75,8250.75,8114.03,8386.2,8813.34,9047.06,9214.57,9436.99,9606.95,9850.12,9901.18,9977.92,10138.68,10324.75,10322.26,10771.15,10533.11,10232.62,10472.93,10664.45,10742.97,10991.16,11498.44,11297.06,10383.81,10621.79,10778.44,10809.46,10833.84,11317.24,11666.45,11592.02,11839.02,11523.11,10976.5,11124.29,11490.21,11964.13,12096.88,12183.07,11934.47,9426.31,9063.58,9192.01,10116.45,10897.7,11318.57,11336.7,11789.71,12602.32,13550.44,14284.6,14956.84,14835.1,14613.85,14983.53,15733.68,15783.1,16470.46,17508.61,18020.22,17718.89,17174.27,17770.62,17225.94,16864.67,17419.36,16271.02,15933.16,16299.02,17579.07,17544.88,17406.87,18311.28,18385.13,17968.75,17739.22,17225.64,17710.68,18307.05,18726.77,19586.0,19438.29,19786.05,19481.67,19599.17,21165.99,21631.89,21947.28,22187.31,22443.46,22485.23,23364.04,24495.15,24613.07,25470.09,24781.67,23969.85,24231.02,23366.4,23060.94,22851.54,23531.66,24676.44,25003.4,25164.89,24698.1,24942.68,25494.08,25894.83,25997.74,25652.96,25587.47,23593.48,23879.29,23822.54,23683.15];
 const W=window.WP,$=s=>document.querySelector(s);
 const inr=x=>'₹'+Math.round(x).toLocaleString('en-IN');
-const st={lang:'en',tab:'goal',u:{name:'Bike',p0:120000,infl:.05,n:24,S:40000,m:3000,limit:4000},read:false,text:'',pick:'topup',ok:false,m:3500,eq:0,ev:null,opt:0,log:[],tip:'',tipR:null,info:null};
+const st={lang:'en',tab:'goal',u:{name:'Bike',p0:120000,infl:.05,n:24,S:40000,m:3000,limit:4000},mode:'sample',say:null,raw:{},err:null,limSet:true,pick:'topup',ok:false,m:3500,eq:0,ev:null,opt:0,log:[],tip:null,tipR:null};
 const L=(en,hi)=>st.lang==='hi'?hi:en;
 const START=new Date(2027,0,1);const when=k=>{const d=new Date(START);d.setMonth(d.getMonth()+k);return d.toLocaleDateString(st.lang==='hi'?'hi-IN':'en-IN',{month:'short',year:'numeric'});};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -186,55 +149,62 @@ function chart(tr,g,n){const w=330,h=150,max=Math.max(W.price(g,n),W.sum(tr[tr.l
  const area=(k0,k1)=>{const lo=x=>k0.reduce((a,k)=>a+x[k],0),hi=x=>k1.reduce((a,k)=>a+x[k],0);return 'M'+tr.map(x=>X(x.t)+','+Y(hi(x))).join('L')+'L'+[...tr].reverse().map(x=>X(x.t)+','+Y(lo(x))).join('L')+'Z';};
  let pl='';for(let t=0;t<=n;t++)pl+=(t?'L':'M')+X(t)+','+Y(W.price(g,t));
  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${L('Money saved against the price, month by month','हर महीने जमा पैसा और कीमत')}"><path d="${area([],['s'])}" fill="#6FA79C"/><path d="${area(['s'],['s','d'])}" fill="#0E3B36"/><path d="${area(['s','d'],['s','d','e'])}" fill="#D98324"/><path d="${pl}" fill="none" stroke="#B0322B" stroke-width="2" stroke-dasharray="5 4"/><text x="10" y="${Y(W.price(g,0))-7}" font-size="12" fill="#B0322B" font-weight="700">${L('price','कीमत')} ${inr(W.price(g,0))}</text><text x="${w-12}" y="${Y(W.price(g,n))-8}" font-size="12" fill="#B0322B" font-weight="700" text-anchor="end">${inr(W.price(g,n))}</text><text x="8" y="${h-5}" font-size="11.5" fill="#5E706D">${when(0)}</text><text x="${w-12}" y="${h-5}" font-size="11.5" fill="#5E706D" text-anchor="end">${when(n)}</text></svg>`;}
-const EX={bike:'2 saal mein bike leni hai, abhi 1.2 lakh ki hai. 40 hazaar mere paas hai, har mahine 3000 bacha sakta hoon.',cam:'I want a camera worth 80,000 in 2 years. I have 60,000 saved and can add 1,000 a month.',lap:'Laptop for 60,000 in 8 months. 25,000 saved, 4,000 per month.'};
-const FN=()=>({p0:L('the price','कीमत'),n:L('how many months away','कितने महीने'),S:L('what you have saved','जमा पैसा'),m:L('what you can add each month','हर महीने की बचत')});
-const nm=()=>({Bike:'बाइक',Camera:'कैमरा',Laptop:'लैपटॉप',Trip:'यात्रा',Phone:'फ़ोन',Scooter:'स्कूटर'}[st.u.name]&&st.lang==='hi'?{Bike:'बाइक',Camera:'कैमरा',Laptop:'लैपटॉप',Trip:'यात्रा',Phone:'फ़ोन',Scooter:'स्कूटर'}[st.u.name]:st.u.name==='Goal'?L('Goal','लक्ष्य'):st.u.name);
+const ITEMS=[['Bike','बाइक'],['Phone','फ़ोन'],['Laptop','लैपटॉप'],['Camera','कैमरा'],['Trip','यात्रा'],['Course','कोर्स'],['Wedding share','शादी में हिस्सा'],['Home','घर'],['Something else','कुछ और']];
+const nm=()=>{const z=ITEMS.find(z=>z[0]===st.u.name);return z&&st.u.name!=='Something else'?L(z[0],z[1]):L('Your goal','आपका लक्ष्य');};
+const SAY=[['2 saal mein bike leni hai, abhi 1.2 lakh ki hai. 40 hazaar mere paas hai, har mahine 3000 bacha sakta hoon.',{name:'Bike',p0:120000,infl:.05,n:24,S:40000,m:3000,limit:4000}],
+['I want a camera worth 80,000 in two years. I have 60,000 and can add 1,000 a month.',{name:'Camera',p0:80000,infl:.05,n:24,S:60000,m:1000,limit:1500}],
+['8 महीने में 60,000 का लैपटॉप चाहिए। 25,000 जमा हैं, हर महीने 4,000 बचा सकता हूँ।',{name:'Laptop',p0:60000,infl:.05,n:8,S:25000,m:4000,limit:5500}]];
+const FN=()=>({p0:L('the price','कीमत'),n:L('the month','महीना'),S:L('what you have saved (0 is fine)','जमा पैसा (0 भी चलेगा)'),m:L('what you can add each month','हर महीने की बचत')});
 const lim=m=>Math.max(m+500,Math.round(m*4/3/100)*100);
-function doRead(){st.text=$('#tx').value;const x=readGoal(st.text),g=x.g;st.info=x;st.u0=st.pu=null;st.ok=false;st.seen=0;st.pick='topup';st.eq=0;
- st.u={name:g.name||'Goal',p0:g.p0??null,infl:x.wealth?0:.05,n:g.n??null,S:g.S??null,m:g.m??null,limit:g.m!=null?lim(g.m):null};}
-const missing=()=>['p0','n','S','m'].filter(k=>st.u[k]==null);
-function said(){const x=st.info,u=st.u,g=x?x.g:null;if(!x)return `<p class="m" style="margin-top:9px">${L('Showing a sample: Aarav’s bike. Type your own, or try one of these.','यह नमूना है: आरव की बाइक। अपना लिखें, या इनमें से चुनें।')}</p>`;
- if(x.empty)return `<div class="said ask" role="status"><p><b>${L('I could not find a goal in that.','इसमें कोई लक्ष्य नहीं मिला।')}</b></p><p>${L('Tell me what you want to buy, the price, by when, and what you can save. For example: “Laptop for 60,000 in 8 months, 25,000 saved, 4,000 a month.”','क्या खरीदना है, कीमत, कब तक, और कितना बचा सकते हैं, यह लिखें।')}</p></div>`;
- const got=[];if(g.name)got.push(nm());if(g.p0!=null)got.push(L('price ','कीमत ')+inr(g.p0));if(g.n!=null)got.push(g.n+L(' months',' महीने'));if(g.S!=null)got.push(inr(g.S)+L(' saved',' जमा'));if(g.m!=null)got.push(inr(g.m)+L(' a month',' महीना'));
- const mi=missing(),F=FN();let o='';
- if(x.wealth)o+=`<p><b>${L('That is a long-term dream, not a purchase with a date.','यह लंबा सपना है, तारीख वाली खरीद नहीं।')}</b> ${L('WaqtPar plans one thing you want to buy 6 to 36 months from now, so I will not pretend to plan this.','WaqtPar 6 से 36 महीने में खरीदी जाने वाली एक चीज़ की योजना बनाता है। इसलिए मैं इसकी योजना का दिखावा नहीं करूँगा।')}</p>`;
- if(x.wealth&&g.p0){const S=g.S||0,f=Math.pow(1.07,3),q=Math.ceil((g.p0-S*f)/((f-1)/(W.mf(.07)-1))/100)*100;o+=`<p>${L(`Reading it as ${inr(g.p0)}: ${S?'from '+inr(S):'starting from zero'}, even three years would take about <b>${inr(q)} a month</b>. A goal that size needs many more years, and that is where long-term equity fits.`,`इसे ${inr(g.p0)} मानें तो ${S?inr(S):'शून्य'} से शुरू करके तीन साल में भी लगभग <b>${inr(q)} हर महीने</b> चाहिए। इतने बड़े लक्ष्य को ज़्यादा साल चाहिए।`)}</p><p>${L('Start with a first win instead: what do you want to buy in the next three years?','पहले एक छोटी जीत चुनें: अगले तीन साल में क्या खरीदना है?')}</p>`;return `<div class="said ask" role="status">${o}</div>`;}
- if(x.wealth)return `<div class="said ask" role="status">${o}<p>${L('What do you want to buy in the next three years?','अगले तीन साल में क्या खरीदना है?')}</p></div>`;
- if(g.n!=null&&(g.n>36||g.n<6))o+=`<p>${L(`You said ${g.n} months. WaqtPar only handles 6 to 36, so please change that below.`,`आपने ${g.n} महीने कहा। WaqtPar 6 से 36 महीने ही संभालता है, नीचे बदलें।`)}</p>`;
- return `<div class="said ${mi.length||o?'ask':''}" role="status">${got.length?`<p><b>${L('I understood:','मैंने समझा:')}</b> ${got.join(', ')}.</p>`:''}${mi.length?`<p><b>${L('I still need:','अभी चाहिए:')}</b> ${mi.map(k=>F[k]).join(', ')}. ${L('Fill the orange boxes.','नारंगी खाने भरें।')}</p>`:`<p>${L('Check it below, then go on.','नीचे जाँचें, फिर आगे बढ़ें।')}</p>`}${o}</div>`;}
+const words=x=>{if(x==null||isNaN(x))return'';const f=v=>String(+v.toFixed(2));return x>=1e7?f(x/1e7)+L(' crore',' करोड़'):x>=1e5?f(x/1e5)+L(' lakh',' लाख'):x>=1000?f(x/1000)+L(' thousand',' हज़ार'):x===0?L('zero','शून्य'):String(x);};
+const num=s=>{const t=String(s).trim().toLowerCase().replace(/[₹,\s]|rs\.?/g,'');if(t==='')return null;const q=t.match(/^(\d+(?:\.\d+)?|\.\d+)(k|thousand|hazaar|hazar|l|lac|lacs|lakh|lakhs|cr|crore|crores)?$/);if(!q)return NaN;const v=+q[1]*(!q[2]?1:/^(k|t|h)/.test(q[2])?1e3:q[2][0]==='l'?1e5:1e7);return Math.round(v);};
+const missing=()=>['p0','n','S','m'].filter(k=>st.u[k]==null||isNaN(st.u[k]));
+const reset=()=>{st.fresh=1;st.u0=st.pu=null;st.ok=false;st.seen=0;st.pick='topup';st.eq=0;st.tipR=null;};
+function problems(){const u=st.u,E={},F=FN();for(const k of['p0','S','m','limit'])if(Number.isNaN(u[k]))E[k]=L('Use numbers, such as 500000 or 5 lakh','अंक लिखें, जैसे 500000 या 5 lakh');
+ for(const k of['p0','n','S','m'])if(u[k]==null)E[k]=L('Please fill this','इसे भरें');
+ if(u.n==null&&st.far)E.n=st.far==='far'?L('Over 3 years is long-term investing. WaqtPar plans up to 36 months.','3 साल से ज़्यादा लंबी अवधि का निवेश है। WaqtPar 36 महीने तक की योजना बनाता है।'):L('Under 6 months, just keep it in savings. No plan needed.','6 महीने से कम हो तो बचत खाते में रखें। योजना की ज़रूरत नहीं।');
+ if(u.limit!=null&&u.m!=null&&u.limit<u.m)E.limit=L('Cannot be less than what you add each month','हर महीने की रकम से कम नहीं हो सकता');
+ if(u.p0!=null&&u.p0<1000)E.p0=L('At least ₹1,000','कम से कम ₹1,000');if(u.p0>1e9)E.p0=L('At most ₹100 crore','ज़्यादा से ज़्यादा ₹100 करोड़');if(u.S>1e9)E.S=L('At most ₹100 crore','ज़्यादा से ज़्यादा ₹100 करोड़');if(u.m>1e8)E.m=L('At most ₹10 crore','ज़्यादा से ज़्यादा ₹10 करोड़');return E;}
 const up1=()=>+(st.u.infl*100).toFixed(1),up2=()=>+(st.u.infl*100+5).toFixed(1);
 const evs=()=>[['dip',L('Market falls 15%','बाज़ार 15% गिरा')],['rally',L('Market is up 25%','बाज़ार 25% चढ़ा')],['price',L(`Price rises ${up2()}%, not ${up1()}%`,`कीमत ${up1()}% नहीं, ${up2()}% बढ़ी`)],['rate',L('RBI cuts rates by 0.5 point','RBI ने ब्याज दर 0.5 अंक घटाई')],['job',L('No salary for two months','दो महीने तनख्वाह नहीं')],['raise',L('Salary goes up 20%','तनख्वाह 20% बढ़ी')],['gst',L('A tax cut lowers the price','टैक्स घटा, कीमत कम हुई')],['land',L('Three months to go','तीन महीने बाकी')]];
+const TIPS=()=>[[L('Bro market is flying!! Move everything to equity, double in 2 years guaranteed','भाई बाज़ार उड़ रहा है!! सब शेयर में डालो, 2 साल में दोगुना गारंटी'),1,1],[L('Put 60% in equity funds. Two years is enough.','60% शेयर फंड में डालो। दो साल काफ़ी हैं।'),.6,0],[L('Market is crashing. Exit everything now!','बाज़ार गिर रहा है। सब अभी बेच दो!'),0,0]];
+const runTip=(w,g)=>{st.tipR={w,g,b:w?W.backtest(SER,st.u,st.m,w):null};};
 const V={
-goal(){const u=st.u,x=st.info,hide=x&&(x.empty||x.wealth),bad=k=>u[k]==null||(k==='n'&&(u.n>36||u.n<6));
- const fld=(i,k,l,mode)=>`<label for="f${i}">${l}</label><input id="f${i}" inputmode="${mode||'numeric'}" ${bad(k)?`class="need" placeholder="${L('needed','चाहिए')}"`:''} value="${u[k]==null?'':k==='infl'?+(u.infl*100).toFixed(1):u[k]}">`;
- return `<h2>${L('What are you saving for?','आप किसके लिए बचत कर रहे हैं?')}</h2><p class="m">${L('Say it your way: what, how much, by when, and what you can save.','अपने शब्दों में: क्या, कितने का, कब तक, और कितनी बचत।')}</p>
-<textarea id="tx" aria-label="${L('Your goal','आपका लक्ष्य')}" style="margin-top:10px">${esc(st.text||EX.bike)}</textarea>
-<button class="btn sec" data-a="read">${L('Read my goal','मेरा लक्ष्य समझो')}</button><div id="said">${said()}</div>
-${!x||hide?`<div class="ch"><button data-ex="bike">${L('Bike','बाइक')}</button><button data-ex="cam">${L('Camera','कैमरा')}</button><button data-ex="lap">${L('Laptop','लैपटॉप')}</button></div>`:''}
-${hide?'':`<h3>${L('Is this right?','क्या यह सही है?')}</h3><div class="f">
-${fld(0,'p0',`${esc(nm())}: ${L('price today','आज की कीमत')} (₹)`)}${fld(1,'infl',L('Price rise a year (%), assumed','हर साल कीमत बढ़त (%), अनुमान'),'decimal')}${fld(2,'n',L('Months to go','कितने महीने में'))}${fld(3,'S',L('Saved for this (₹)','इसके लिए जमा (₹)'))}${fld(4,'m',L('I can add each month (₹)','हर महीने जोड़ सकता हूँ (₹)'))}<label for="f5">${L('Most I could ever add (₹)','ज़्यादा से ज़्यादा (₹)')}</label><input id="f5" inputmode="numeric" value="${u.limit==null?'':u.limit}" placeholder="${L('our guess','हमारा अनुमान')}"></div>
-<p id="err" class="r" role="alert" style="margin-top:8px"></p><button class="btn" data-a="gap">${L('Yes, show me the truth','हाँ, सच दिखाओ')}</button>`}`;},
-gap(){const p=P(),u=st.u,short=p.gap>0,o=[],F=Math.floor(p.cheaper/100)*100,lateOK=p.late-u.n<=12&&W.price(p.g,p.late)<=1e12,cheapOK=F>=u.p0*.5,over=p.rec==null||p.rec>u.limit;
+goal(){const u=st.u,E=st.err||{},v=k=>u[k]==null?'':Number.isNaN(u[k])?esc(st.raw[k]||''):Math.round(u[k]).toLocaleString('en-IN');
+ const fld=(i,k,l,ph)=>`<label for="f${i}">${l}<small id="w${i}" class="${E[k]?'r':''}">${E[k]||(u[k]!=null&&!Number.isNaN(u[k])?words(u[k])+(k==='limit'&&!st.limSet?L(', our guess',', हमारा अनुमान'):''):ph||'')}</small></label><input id="f${i}" data-k="${k}" inputmode="numeric" autocomplete="off" class="${E[k]?'need':''}" value="${v(k)}" placeholder="₹">`;
+ const mon=Array.from({length:31},(_,i)=>i+6);
+ return `<h2>${L('What are you saving for?','आप किसके लिए बचत कर रहे हैं?')}</h2><div class="ch">${ITEMS.map(z=>`<button data-item="${z[0]}" aria-pressed="${u.name===z[0]}">${L(z[0],z[1])}</button>`).join('')}</div>
+<p class="m" style="margin:12px 0 10px">${st.mode==='sample'?L('Showing Aarav’s bike as a sample. Tap any item above to plan your own.','नमूने के तौर पर आरव की बाइक। अपनी योजना के लिए ऊपर से चुनें।'):st.mode==='said'?L('Filled from the sample sentence. Change anything you like.','नमूना वाक्य से भरा गया। जो चाहें बदलें।'):L('Fill in your own numbers.','अपने आँकड़े भरें।')}</p>
+<div class="f">${fld(0,'p0',L('Price today (₹)','आज की कीमत (₹)'),L('500000 or 5 lakh both work','500000 या 5 lakh'))}
+<label for="f2">${L('When do you want it?','कब चाहिए?')}<small class="${E.n?'r':''}">${E.n||(u.n!=null?u.n+L(' months to save',' महीने बचत के'):L('6 to 36 months away','6 से 36 महीने'))}</small></label><select id="f2" class="${E.n?'need':''}"><option value="">${L('Pick a month','महीना चुनें')}</option><option value="soon" ${u.n==null&&st.far==='soon'?'selected':''}>${L('Sooner','इससे पहले')}</option>${mon.map(k=>`<option value="${k}" ${u.n===k?'selected':''}>${when(k)}</option>`).join('')}<option value="far" ${u.n==null&&st.far==='far'?'selected':''}>${L('Later','इसके बाद')}</option></select>
+${fld(3,'S',L('Saved for this (₹)','इसके लिए जमा (₹)'),L('0 is fine','0 भी चलेगा'))}${fld(4,'m',L('I can add each month (₹)','हर महीने जोड़ सकता हूँ (₹)'))}${fld(5,'limit',L('Most I could ever add (₹)','ज़्यादा से ज़्यादा (₹)'),L('leave blank, we will guess','खाली छोड़ें, हम अनुमान लगाएँगे'))}
+<label for="f1">${L('Price rise a year','हर साल कीमत बढ़त')}<small>${L('our assumption, change it','हमारा अनुमान, बदल सकते हैं')}</small></label><select id="f1">${[0,2,3,4,5,6,7,8,10,12,15].map(k=>`<option value="${k}" ${Math.round(u.infl*100)===k?'selected':''}>${k}%</option>`).join('')}</select></div>
+${u.name==='Home'?`<div class="why">${L('Buying with a home loan? Enter only the down payment as the price.','होम लोन ले रहे हैं? कीमत में सिर्फ़ डाउन पेमेंट लिखें।')}</div>`:''}
+<p id="err" class="r" role="alert" style="margin-top:6px">${Object.keys(E).length?L('Please check the orange boxes.','नारंगी खाने ठीक करें।'):''}</p><button class="btn" data-a="gap">${L('Show me the truth','सच दिखाओ')}</button>
+<h3 style="margin-top:22px">${L('How the AI would fill this for you','AI इसे आपके लिए कैसे भरेगा')}</h3><p class="m">${L('In the real product you type or speak. This demo has no live AI, so tap a sample.','असली उत्पाद में आप लिखेंगे या बोलेंगे। इस डेमो में AI नहीं है, इसलिए नमूना चुनें।')}</p>${SAY.map((z,i)=>`<button class="say" data-say="${i}" aria-pressed="${st.mode==='said'&&st.say===i}">“${z[0]}”</button>`).join('')}`;},
+gap(){const p=P(),u=st.u,short=p.gap>0,o=[],F=Math.floor(p.cheaper/100)*100,lateOK=p.late-u.n<=12&&W.price(p.g,p.late)<=1e12,cheapOK=F>=u.p0*.5,over=p.rec==null||p.rec>u.limit,thin=!short&&(p.rec==null||p.rec>u.m);
  if(short&&!over)o.push(['topup',L(`Add ${inr(p.rec-u.m)} more a month`,`हर महीने ${inr(p.rec-u.m)} और जोड़ें`),L(`${inr(p.rec)} a month, ready by ${when(u.n)}`,`${inr(p.rec)} महीना, ${when(u.n)} तक तैयार`),1]);
  if(short&&lateOK)o.push(['later',L(`Buy ${p.late-u.n} month${p.late-u.n>1?'s':''} later`,`${p.late-u.n} महीने बाद खरीदें`),L(`Stay at ${inr(u.m)}. The price will be ${inr(W.price(p.g,p.late))}`,`${inr(u.m)} पर रहें। तब कीमत ${inr(W.price(p.g,p.late))} होगी`),o.length?0:1]);
  if(short&&cheapOK)o.push(['cheaper',L(`Pick one that costs ${inr(F)} today`,`आज ${inr(F)} वाला चुनें`),L('Same date, same instalment','वही तारीख, वही किस्त'),o.length?0:1]);
- if(!short)o.push(['topup',L('Keep this plan','यही योजना रखें'),L(`${inr(p.rec)} a month is enough`,`${inr(p.rec)} महीना काफ़ी है`),1]);
+ if(thin&&!over)o.push(['topup',L(`Add ${inr(p.rec-u.m)} more a month, to be safe`,`सुरक्षा के लिए हर महीने ${inr(p.rec-u.m)} और जोड़ें`),L('Still works if debt funds pay 6%, not 7%','डेट फंड 7% की जगह 6% दे, तब भी काम करेगा'),1]);
+ if(thin)o.push(['asis',L(`Keep ${inr(u.m)} a month`,`${inr(u.m)} महीना ही रखें`),L('Enough at 7%, with little to spare','7% पर काफ़ी, पर गुंजाइश कम'),o.length?0:1]);
+ if(!short&&!thin)o.push(['topup',L('Keep this plan','यही योजना रखें'),L(`${inr(p.rec)} a month is enough`,`${inr(p.rec)} महीना काफ़ी है`),1]);
  if(o.length&&!o.find(z=>z[0]===st.pick))st.pick=o[0][0];
  const need=p.rec!=null?p.rec:null,wid=Math.min(100,p.safe/p.target*100),rows=`<div class="card"><div class="row"><span>${esc(nm())}: ${L('price in','कीमत')} ${when(u.n)}</span><b>${inr(p.target)}</b></div><div class="row"><span>${L('Your money by then, no equity','तब तक आपका पैसा, बिना शेयर')}</span><b>${inr(p.safe)}</b></div><div class="row"><span>${short?L('Short by','कमी'):L('Spare','अतिरिक्त')}</span><b class="${short?'r':'g'}" style="font-size:20px">${inr(Math.abs(p.gap))}</b></div></div><p class="m">${L(`From ${inr(u.S)} saved and ${inr(u.m)} a month for ${u.n} months.`,`${inr(u.S)} जमा और ${u.n} महीने तक ${inr(u.m)} महीना।`)}</p>`;
- if(short&&!o.length)return `<h2>${L('This goal is too big for this date.','इस तारीख के लिए यह लक्ष्य बहुत बड़ा है।')}</h2>${rows}<div class="why warn"><b>${L('What it would take','क्या चाहिए होगा')}</b><br>${need?L(`${inr(need)} a month. You said you can add ${inr(u.m)}, and ${inr(u.limit)} at most.`,`${inr(need)} हर महीने। आपने ${inr(u.m)} कहा था, ज़्यादा से ज़्यादा ${inr(u.limit)}।`):''} ${L('More risk will not fix a gap this size, so we will not suggest it. Try a smaller goal, or a later date.','इतनी बड़ी कमी जोखिम से नहीं भरेगी। छोटा लक्ष्य या बाद की तारीख चुनें।')}</div><button class="btn" data-go="goal">${L('Change my goal','लक्ष्य बदलें')}</button>`;
+ st.big=short&&!o.length;if(st.big)return `<h2>${L('This goal is too big for this date.','इस तारीख के लिए यह लक्ष्य बहुत बड़ा है।')}</h2>${rows}<div class="why warn"><b>${L('What it would take','क्या चाहिए होगा')}</b><br>${need?L(`${inr(need)} a month. You can add ${inr(u.m)}, and ${st.limSet?'':'we guess '}${inr(u.limit)} at most.`,`${inr(need)} हर महीने। आप ${inr(u.m)} जोड़ सकते हैं, ज़्यादा से ज़्यादा ${inr(u.limit)}।`):''} ${L('More risk will not fix a gap this size, so we will not suggest it. Try a cheaper one, or a later month.','इतनी बड़ी कमी जोखिम से नहीं भरेगी। छोटा लक्ष्य या बाद की तारीख चुनें।')}</div><button class="btn" data-go="goal">${L('Change my goal','लक्ष्य बदलें')}</button>`;
  const title=[,L('One honest way to close it','कमी भरने का एक सही तरीका'),L('Two honest ways to close it','कमी भरने के दो सही तरीके'),L('Three honest ways to close it','कमी भरने के तीन सही तरीके')][o.length];
- return `<h2>${short?L('Not yet. You would fall short.','अभी नहीं। पैसे कम पड़ेंगे।'):L('Yes. You can get there safely.','हाँ। आप सुरक्षित पहुँच सकते हैं।')}</h2>${rows}
+ return `<h2>${short?L('Not yet. You would fall short.','अभी नहीं। पैसे कम पड़ेंगे।'):thin?L('Yes, but only just.','हाँ, पर मुश्किल से।'):L('Yes. You can get there safely.','हाँ। आप सुरक्षित पहुँच सकते हैं।')}</h2>${rows}
 ${short?`<div class="why warn"><b>${L('Should you take more risk instead?','क्या ज़्यादा जोखिम लें?')}</b><br>${p.allEquity<p.target?L(`No. Even with everything in equity at 12% a year, you reach ${inr(p.allEquity)}. Still short.`,`नहीं। सारा पैसा शेयर में 12% पर भी ${inr(p.allEquity)} ही होगा। फिर भी कम।`):L('It might close the gap, or widen it close to your date. We do not use risk to fill a gap.','कमी भर सकती है, या तारीख के पास बढ़ सकती है। हम जोखिम से कमी नहीं भरते।')}</div>`:u.S>=u.p0?`<div class="why">${L('You already have enough to buy it today. Waiting only makes sense if you want to.','आज ही खरीदने लायक पैसा है। इंतज़ार तभी करें जब आप चाहें।')}</div>`:''}
 <h3>${short?title:L('Your plan','आपकी योजना')}</h3>${o.map(z=>`<button class="opt" data-pick="${z[0]}" aria-pressed="${st.pick===z[0]}">${z[3]?`<span class="tag">${L('suggested','सुझाव')}</span>`:''}<b>${z[1]}</b><span class="m">${z[2]}</span></button>`).join('')}
-${short&&over&&need?`<p class="m">${L(`Keeping both the date and the price would take ${inr(need)} a month, above your ${inr(u.limit)} limit.`,`तारीख और कीमत दोनों रखने के लिए ${inr(need)} महीना चाहिए, जो आपकी ${inr(u.limit)} सीमा से ज़्यादा है।`)}</p>`:''}
+${short&&u.name==='Home'?`<div class="why">${L('Most homes are bought with a loan. If yours will be, go back and plan for the down payment only.','ज़्यादातर घर लोन से खरीदे जाते हैं। ऐसा है तो वापस जाकर सिर्फ़ डाउन पेमेंट की योजना बनाएँ।')}</div>`:''}${short&&over&&need?`<p class="m">${L(`Keeping both the date and the price would take ${inr(need)} a month, ${st.limSet?'above your':'above our guess of your'} ${inr(u.limit)} limit.`,`तारीख और कीमत दोनों रखने के लिए ${inr(need)} महीना चाहिए, जो आपकी ${inr(u.limit)} सीमा से ज़्यादा है।`)}</p>`:''}
 <button class="btn" data-a="plan">${L('See the plan','योजना देखें')}</button>`;},
-plan(){const u=st.u,p=P(),m=st.m,r=W.run({n:u.n,pot:W.split(u.S,m,st.eq),m,re:.12}),g={p0:u.p0,infl:u.infl},x=r.trace[0],cap=st.capOK?Math.floor(st.cap/500)*500:0;
+plan(){const u=st.u,p=P(),m=st.m,r=W.run({n:u.n,pot:W.split(u.S,m,st.eq),m,re:.12}),low=W.run({n:u.n,pot:W.split(u.S,m,st.eq),m,re:.12,rd:.06}).total-p.target,g={p0:u.p0,infl:u.infl},x=r.trace[0],cap=st.capOK?Math.floor(st.cap/500)*500:0;
  return `<span class="pill ${st.ok?'h':'a'}">${st.ok?L('Approved by you','आपने मंज़ूर किया'):L('Waiting for your yes','आपकी हाँ बाकी है')}</span><h2>${esc(nm())}, ${when(u.n)}</h2>
 <div class="row"><span>${L('Each month','हर महीने')}</span><b style="font-size:20px">${inr(m)}</b></div>
 <h3>${L('Where today’s','आज के')} ${inr(u.S)} ${L('goes','कहाँ जाएँगे')}</h3>${mix(x)}${key()}
 <div class="card" style="padding:9px 14px"><div class="row"><span>${L('Savings: one instalment, always in reach','बचत खाता: एक किस्त, हमेशा हाथ में')}</span><b>${inr(x.s)}</b></div><div class="row"><span>${L('Debt fund: does the work','डेट फंड: असली काम')}</span><b>${inr(x.d)}</b></div><div class="row"><span>${L('Equity','शेयर फंड')}</span><b>${inr(x.e)}</b></div></div>
 ${chart(r.trace,g,u.n)}
-<div class="why"><b>${L('Why this mix?','यह मिश्रण क्यों?')}</b><br>${L(`It reaches ${inr(r.total)} against a price of ${inr(p.target)}. It still gets there if debt funds pay 6%, not 7%. In the last 3 months it moves to savings, a third at a time.`,`यह ${inr(p.target)} की कीमत पर ${inr(r.total)} तक पहुँचता है। डेट फंड 7% की जगह 6% दे, तब भी। आख़िरी 3 महीनों में पैसा धीरे-धीरे बचत खाते में आता है।`)}</div>
+<div class="why"><b>${L('Why this mix?','यह मिश्रण क्यों?')}</b><br>${L(`It reaches ${inr(r.total)} against a price of ${inr(p.target)}. ${low>=-1?'It still gets there if debt funds pay 6%, not 7%.':`It is tight: if debt funds pay 6%, not 7%, you would be ${inr(-low)} short.`} In the last 3 months it moves to savings, a third at a time.`,`यह ${inr(p.target)} की कीमत पर ${inr(r.total)} तक पहुँचता है। ${low>=-1?'डेट फंड 7% की जगह 6% दे, तब भी।':`गुंजाइश कम है: डेट फंड 6% दे तो ${inr(-low)} कम पड़ेंगे।`} आख़िरी 3 महीनों में पैसा धीरे-धीरे बचत खाते में आता है।`)}</div>
 ${cap>0?`<button class="opt" data-a="eq" aria-pressed="${st.eq>0}"><b>${st.eq?L(`Equity slice on: ${inr(st.eq)}`,`शेयर हिस्सा चालू: ${inr(st.eq)}`):L(`Want some equity? Up to ${inr(cap)}`,`शेयर चाहिए? ${inr(cap)} तक`)}</b><span class="m">${L(`Likely gain about ${inr(cap*.05*(u.n-12)/12)}. A 2008-size fall costs ${inr(cap*.55)}. Out fully 12 months before your date.`,`संभावित फ़ायदा लगभग ${inr(cap*.05*(u.n-12)/12)}। 2008 जैसी गिरावट में नुकसान ${inr(cap*.55)}। तारीख से 12 महीने पहले पूरा बाहर।`)}</span></button>`:''}
 ${st.ok?`<button class="btn" data-go="moments">${L('Test this plan','योजना को परखें')}</button>`:`<button class="btn" data-a="ok">${L('Yes, start this plan','हाँ, शुरू करें')}</button><button class="btn sec" data-a="gap">${L('Change something','कुछ बदलें')}</button>`}
 <p class="foot">${L('Returns are assumed, not promised. No money moves without your yes.','रिटर्न अनुमान है, वादा नहीं। आपकी हाँ के बिना पैसा नहीं हिलेगा।')}</p>`;},
@@ -244,9 +214,9 @@ decision(){const u=st.u,k=st.ev,r=W.decide({u,m:st.m,eq:st.eq},k),l=evs().find(z
  const why={dip:L(`Your plan holds no equity in the last 12 months. You lost ₹0. A fixed 60:40 mix would have lost ${inr(r.mix60.lost)} this month.`,`आख़िरी 12 महीनों में शेयर नहीं रखते। नुकसान ₹0। 60:40 वाला मिश्रण इस महीने ${inr(r.mix60.lost)} गँवाता।`),
  rally:st.eq?L(`Your equity slice is up 25%. Your goal is covered and the date is ${u.n-r.t} months away, so bank it in the debt fund.`,`आपका शेयर हिस्सा 25% बढ़ा। लक्ष्य पूरा हो रहा है और तारीख ${u.n-r.t} महीने दूर है, इसलिए इसे डेट फंड में सुरक्षित करें।`):L('You are on track without equity. Moving in now risks money you need on a fixed date.','आप बिना शेयर के सही रास्ते पर हैं। अभी शेयर में जाना तय तारीख वाले पैसे को जोखिम में डालेगा।'),
  price:L(`The new price on your date is ${inr(T)}, not ${inr(r.target0)}.`,`आपकी तारीख पर नई कीमत ${inr(T)} होगी, ${inr(r.target0)} नहीं।`),
- rate:L(`Debt funds may now pay about 6.5%. You end with ${inr(r.land0-r.land)} less, and still pass ${inr(T)}.`,`डेट फंड अब लगभग 6.5% दे सकता है। ${inr(r.land0-r.land)} कम मिलेंगे, फिर भी ${inr(T)} पार।`),
+ rate:!hold?L(`Debt funds may now pay about 6.5%. Your plan had little to spare, so it now ends ${inr(r.short)} short. Pick a fix.`,`डेट फंड अब लगभग 6.5% दे सकता है। योजना में गुंजाइश कम थी, इसलिए अब ${inr(r.short)} की कमी है। एक उपाय चुनें।`):L(`Debt funds may now pay about 6.5%. You end with ${inr(r.land0-r.land)} less, and still pass ${inr(T)}.`,`डेट फंड अब लगभग 6.5% दे सकता है। ${inr(r.land0-r.land)} कम मिलेंगे, फिर भी ${inr(T)} पार।`),
  job:L('We pause two instalments. No penalty, nothing is sold. When salary returns, pick one.','दो किस्तें रुकेंगी। कोई जुर्माना नहीं, कुछ बिकेगा नहीं। तनख्वाह लौटे तो एक चुनें।'),
- raise:L('Extra income can bring the date closer. It is your choice.','ज़्यादा कमाई से तारीख पास आ सकती है। फ़ैसला आपका।'),
+ raise:hold?L('You are on track, and paying more would not bring the date closer. Keep the extra for something else.','आप सही रास्ते पर हैं। ज़्यादा देने से तारीख पास नहीं आएगी। अतिरिक्त पैसा किसी और काम में लगाएँ।'):L('Extra income can bring the date closer. It is your choice.','ज़्यादा कमाई से तारीख पास आ सकती है। फ़ैसला आपका।'),
  gst:L(`A tax cut like September 2025’s lowers the price to ${inr(T)}.`,`सितंबर 2025 जैसी टैक्स कटौती से कीमत ${inr(T)} हो जाएगी।`),land:L(`A debt fund can dip in a bad week. Savings cannot. Playing safe costs about ${inr(r.cost||0)} in interest, and you still pass ${inr(T)}.`,`डेट फंड किसी हफ़्ते गिर सकता है, बचत खाता नहीं। सुरक्षा की कीमत लगभग ${inr(r.cost||0)} ब्याज है, फिर भी ${inr(T)} पार।`)}[k];
  const ol=o=>({topup:[L(`Pay ${inr(o.m)} a month`,`${inr(o.m)} महीना दें`),L(`${inr(o.m-st.m)} more. Keeps ${when(o.n)}`,`${inr(o.m-st.m)} ज़्यादा। ${when(o.n)} बना रहेगा`)],later:[L(`Buy in ${when(o.n)}`,`${when(o.n)} में खरीदें`),L(`${o.n-u.n} month${o.n-u.n>1?'s':''} later, at ${inr(o.m)} a month`,`${o.n-u.n} महीने बाद, ${inr(o.m)} महीना`)],cheaper:[L('Keep the date and the amount','तारीख और रकम वही रखें'),L(`Pick one that costs up to ${inr(Math.floor(o.land/100)*100)} then`,`तब ${inr(Math.floor(o.land/100)*100)} तक वाला चुनें`)],keep:[L(`Keep paying ${inr(o.m)}`,`${inr(o.m)} देते रहें`),L(`Same date, about ${inr(o.land-o.target)} to spare`,`वही तारीख, लगभग ${inr(o.land-o.target)} अतिरिक्त`)],move:[L('Move it in three steps','तीन हिस्सों में बदलें'),L(`${inr(r.moved)} today, the rest over two months`,`आज ${inr(r.moved)}, बाकी दो महीनों में`)],less:[L(`Pay less: ${inr(o.m)} a month`,`कम दें: ${inr(o.m)} महीना`),L(`Same date, ${when(o.n)}`,`वही तारीख, ${when(o.n)}`)],sooner:[L(`Buy sooner: ${when(o.n)}`,`जल्दी खरीदें: ${when(o.n)}`),L(`Stay at ${inr(o.m)} a month`,`${inr(o.m)} महीना`)],same:[L('Change nothing','कुछ न बदलें'),L(`${inr(o.m)} a month, ${when(o.n)}`,`${inr(o.m)} महीना, ${when(o.n)}`)]}[o.id]);
  if(st.opt>=r.opts.length)st.opt=0;
@@ -256,40 +226,47 @@ decision(){const u=st.u,k=st.ev,r=W.decide({u,m:st.m,eq:st.eq},k),l=evs().find(z
 ${r.from?`<h3>${L('Before','पहले')}</h3>${mix(r.from)}<h3>${L('After you approve','मंज़ूरी के बाद')}</h3>${mix(x)}${key()}`:`<h3>${L('Your mix','आपका मिश्रण')}</h3>${mix(x)}${key()}`}
 ${hold?`<button class="btn" data-a="noted">${L('Okay, got it','ठीक है, समझ गया')}</button>`:r.opts.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="${st.opt===i}">${o.rec?`<span class="tag">${L('suggested','सुझाव')}</span>`:''}<b>${ol(o)[0]}</b><span class="m">${ol(o)[1]}</span></button>`).join('')+`<button class="btn" data-a="approve">${L('Approve this change','यह बदलाव मंज़ूर')}</button><button class="btn sec" data-a="notnow">${L('Not now','अभी नहीं')}</button>`}
 <p class="foot">${L('General guidance from fixed rules. Returns are assumed.','तय नियमों से सामान्य जानकारी। रिटर्न अनुमान है।')}</p>`;},
-tip(){const R=st.tipR;return `<h2>${L('Got a tip? Check it first.','टिप मिली? पहले जाँचें।')}</h2><p class="m">${L('Paste the message. We test it on your goal, not on the market.','संदेश चिपकाएँ। हम इसे आपके लक्ष्य पर परखेंगे।')}</p><textarea id="tp" aria-label="${L('Tip','टिप')}" style="margin-top:10px">${esc(st.tip||'Bro market is flying!! Move everything to equity, double in 2 years guaranteed')}</textarea><button class="btn" data-a="tip">${L('Check it','जाँचें')}</button>
-${R?`<div class="card"><b>${L('If you follow it','अगर आप मानें')}</b><div class="row"><span>${L('Share moved to equity','शेयर में जाने वाला हिस्सा')}</span><b>${Math.round(R.w*100)}%</b></div><div class="row"><span>${L(`Tested on ${R.b.n} past ${st.u.n}-month periods, 2006–2026`,`2006–2026 के ${R.b.n} दौर पर परख`)}</span></div><div class="row"><span>${L('Missed your date','तारीख चूकी')}</span><b class="r">${R.b.miss} / ${R.b.n}</b></div><div class="row"><span>${L('Worst case, short by','सबसे बुरा, कमी')}</span><b class="r">${inr(Math.max(0,R.b.target-R.b.worst))}</b></div><div class="row"><span>${L('Middle case, spare','बीच का, अतिरिक्त')}</span><b class="g">${inr(Math.max(0,R.b.median-R.b.target))}</b></div></div>
-<div class="why ${R.g?'warn':''}">${R.g?L('“Guaranteed” is a warning sign. No market return is guaranteed. ','“गारंटी” चेतावनी है। बाज़ार में कोई गारंटी नहीं। '):''}${L(`Your plan already covers this goal. Extra return is nice to have. The date is not.`,'आपकी योजना लक्ष्य पूरा करती है। ज़्यादा रिटर्न अच्छा है, पर तारीख ज़रूरी है।')}</div><p class="foot">${L('Nifty 50 monthly averages (RBI), plus 1.5% a year for dividends. The past is not a forecast.','निफ्टी 50 मासिक औसत (RBI), 1.5% लाभांश जोड़कर। बीता समय भविष्य नहीं बताता।')}</p>`:''}`;},
+tip(){const R=st.tipR,T=TIPS();return `<h2>${L('Got a tip? Check it first.','टिप मिली? पहले जाँचें।')}</h2><p class="m">${L('Tap one. We test it on your goal, not on the market.','एक चुनें। हम इसे आपके लक्ष्य पर परखेंगे।')}</p>${T.map((z,i)=>`<button class="say" data-tip="${i}" aria-pressed="${st.tip===i}">“${z[0]}”</button>`).join('')}
+<h3>${L('Or choose how much goes into equity','या शेयर का हिस्सा चुनें')}: <span id="tw">${Math.round((R?R.w:1)*100)}%</span></h3><input id="tr" type="range" min="10" max="100" step="10" value="${Math.round((R&&R.w?R.w:1)*100)}" aria-label="${L('Share in equity','शेयर का हिस्सा')}">
+${!R?'':R.w===0?`<div class="why hold"><b>${L('Nothing to exit','बेचने को कुछ नहीं')}</b><br>${L('Your plan holds no equity. Selling the debt fund now would only cost you interest.','आपकी योजना में शेयर नहीं है। डेट फंड अभी बेचने से सिर्फ़ ब्याज का नुकसान होगा।')}</div>`:`<div class="card"><b>${L('If you follow it','अगर आप मानें')}</b><div class="row"><span>${L('Share moved to equity','शेयर में जाने वाला हिस्सा')}</span><b>${Math.round(R.w*100)}%</b></div><div class="row"><span>${L(`Tested on ${R.b.n} past ${st.u.n}-month periods, 2006–2026`,`2006–2026 के ${R.b.n} दौर पर परख`)}</span></div><div class="row"><span>${L('Missed your date','तारीख चूकी')}</span><b class="${R.b.miss?'r':'g'}">${R.b.miss} / ${R.b.n}</b></div><div class="row"><span>${R.b.worst<R.b.target?L('Worst case, short by','सबसे बुरा, कमी'):L('Worst case, spare','सबसे बुरा, अतिरिक्त')}</span><b class="${R.b.worst<R.b.target?'r':'g'}">${inr(Math.abs(R.b.target-R.b.worst))}</b></div><div class="row"><span>${R.b.median<R.b.target?L('Middle case, short by','बीच का, कमी'):L('Middle case, spare','बीच का, अतिरिक्त')}</span><b class="${R.b.median<R.b.target?'r':'g'}">${inr(Math.abs(R.b.median-R.b.target))}</b></div></div>
+<div class="why ${R.g?'warn':''}">${R.g?L('“Guaranteed” is a warning sign. No market return is guaranteed. ','“गारंटी” चेतावनी है। बाज़ार में कोई गारंटी नहीं। '):''}${L('Your plan already covers this goal. Extra return is nice to have. The date is not.','आपकी योजना लक्ष्य पूरा करती है। ज़्यादा रिटर्न अच्छा है, पर तारीख ज़रूरी है।')}</div><p class="foot">${L('Nifty 50 monthly averages (RBI), plus 1.5% a year for dividends. The past is not a forecast.','निफ्टी 50 मासिक औसत (RBI), 1.5% लाभांश जोड़कर। बीता समय भविष्य नहीं बताता।')}</p>`}`;},
 log(){return `<h2>${L('Every decision, written down','हर फ़ैसला, लिखा हुआ')}</h2>${st.log.length?st.log.map(z=>`<div class="card"><b>${z[0]}</b><br><span class="m">${z[1]}</span></div>`).join(''):`<p class="m">${L('Nothing yet. Approve a plan and it will show here.','अभी कुछ नहीं। योजना मंज़ूर करें तो यहाँ दिखेगी।')}</p>`}`;}
 };
 function draw(){const t=st.tab;$('#main').innerHTML=V[t]();$('#lang').textContent=st.lang==='hi'?'English':'हिंदी';document.documentElement.lang=st.lang;
  const n=[['goal',L('Goal','लक्ष्य')],['plan',L('Plan','योजना')],['moments',L('Moments','पल')],['tip',L('Check a tip','टिप जाँचें')],['log',L('Log','लेखा')]];$('#nav').innerHTML=n.map(z=>`<button data-go="${z[0]}" ${z[0]===t||(t==='gap'&&z[0]==='goal')?'aria-current="page"':''}>${z[1]}</button>`).join('');$('#main').scrollTop=0;}
-function fields(){const raw=i=>String($('#f'+i).value).replace(/[^\d.]/g,''),v=i=>raw(i)===''?null:parseFloat(raw(i)),u=st.u,E=[];
- u.p0=v(0);u.infl=Math.min(25,v(1)??5)/100;u.n=v(2)==null?null:Math.round(v(2));u.S=v(3);u.m=v(4);const l=v(5);u.limit=u.m==null?l:l==null?lim(u.m):Math.max(u.m,l);
- const mi=missing(),F=FN();if(mi.length)E.push(L('Please add ','कृपया भरें: ')+mi.map(k=>F[k]).join(', ')+'.');
- if(u.n!=null&&(u.n<6||u.n>36))E.push(L('WaqtPar plans goals 6 to 36 months away.','WaqtPar 6 से 36 महीने के लक्ष्य बनाता है।'));
- if(u.p0!=null&&(u.p0<1000||u.p0>5e6))E.push(L('Try a price between ₹1,000 and ₹50 lakh.','कीमत ₹1,000 से ₹50 लाख के बीच रखें।'));return E;}
 function choose(){const p=P(),u=st.u;st.u0={...u};st.eq=0;st.cap=p.cap;st.capOK=false;st.ok=false;
- if(st.pick==='later'){st.u={...u,n:p.late};st.m=u.m;}else if(st.pick==='cheaper'){st.u={...u,p0:Math.floor(p.cheaper/100)*100};st.m=u.m;}else{st.m=p.rec;st.capOK=p.cap>=500;}
- const r=W.run({n:st.u.n,pot:W.split(st.u.S,st.m,0),m:st.m});if(r.total<W.price(st.u,st.u.n))st.m=W.need({n:st.u.n,S:st.u.S,target:W.price(st.u,st.u.n)});st.pu={...st.u};}
+ if(st.pick==='later'){st.u={...u,n:p.late};st.m=u.m;}else if(st.pick==='asis'){st.m=u.m;}else if(st.pick==='cheaper'){st.u={...u,p0:Math.floor(p.cheaper/100)*100};st.m=u.m;}else{st.m=p.rec;st.capOK=p.cap>=500;}
+ const r=W.run({n:st.u.n,pot:W.split(st.u.S,st.m,0),m:st.m});if(r.total<W.price(st.u,st.u.n)-0.5)st.m=W.need({n:st.u.n,S:st.u.S,target:W.price(st.u,st.u.n)});st.pu={...st.u};}
+const keep=f=>{const y=$('#main').scrollTop;f();$('#main').scrollTop=y;};
+function toGoal(){st.err=problems();st.tab='goal';draw();const e=$('.need');if(e)e.scrollIntoView({block:'center'});}
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset?el.dataset.k:null;
+ if(k){st.raw[k]=el.value;st.u[k]=num(el.value);if(st.err){delete st.err[k];if(k==='m'||k==='limit')delete st.err.limit;if(!Object.keys(st.err).length)$('#err').textContent='';}if(st.mode!=='own'){st.mode='own';if(k!=='limit')st.limSet=false;}if(k==='m'&&!st.limSet&&st.u.m!=null&&!Number.isNaN(st.u.m)){st.u.limit=null;$('#f5').value='';}if(k==='limit')st.limSet=el.value!=='';
+  const w=$('#w'+el.id.slice(1));if(w){w.textContent=st.u[k]==null?'':Number.isNaN(st.u[k])?L('Use numbers, such as 500000 or 5 lakh','अंक लिखें, जैसे 500000 या 5 lakh'):words(st.u[k]);w.className=Number.isNaN(st.u[k])?'r':'';}el.classList.toggle('need',Number.isNaN(st.u[k]));reset();return;}
+ if(el.id==='tr'){runTip(+el.value/100,0);st.tip=null;keep(draw);const t=$('#tr');if(t)t.focus();}});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='f2'){const z=el.value;st.far=z==='far'||z==='soon'?z:null;st.u.n=+z||null;st.mode='own';reset();st.err=st.err||{};delete st.err.n;if(st.far)st.err.n=problems().n;keep(draw);}
+ if(el.id==='f1'){st.u.infl=+el.value/100;st.mode='own';reset();}
+ if(el.dataset&&el.dataset.k&&st.u[el.dataset.k]!=null&&!Number.isNaN(st.u[el.dataset.k]))el.value=Math.round(st.u[el.dataset.k]).toLocaleString('en-IN');});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id==='lang'){if($('#tx')&&(st.info||$('#tx').value!==EX.bike))st.text=$('#tx').value;st.lang=st.lang==='hi'?'en':'hi';return draw();}
- if(d.ex){$('#tx').value=EX[d.ex];doRead();draw();$('#said').scrollIntoView({block:'nearest'});return;}
- if(d.go&&d.go!=='goal'&&d.go!=='log'&&(missing().length||(st.info&&(st.info.wealth||st.info.empty))||(!st.seen&&(st.u.n>36||st.u.n<6)))){st.tab='goal';draw();const e=$('#err');if(e)e.textContent=L('Finish your goal first.','पहले लक्ष्य पूरा करें।');return;}
- if(d.go){if(d.go==='goal'&&st.u0)st.u={...st.u0};else if(d.go!=='goal'&&st.pu)st.u={...st.pu};st.tab=d.go;st.ev=null;if(!st.ok&&!st.seen&&/plan|moments|tip/.test(d.go)){choose();st.seen=1;}return draw();}
+ if(b.id==='lang'){st.lang=st.lang==='hi'?'en':'hi';if(st.err)st.err=problems();return keep(draw);}
+ if(d.item){const was=st.mode==='own'&&!st.done?'own':'';st.done=0;st.far=null;if(was==='own')st.u.name=d.item;else{st.u={name:d.item,p0:null,infl:.05,n:null,S:null,m:null,limit:null};st.limSet=false;}st.mode='own';st.err=null;reset();draw();if(was!=='own')$('#f0').focus({preventScroll:true});return;}
+ if(d.say){st.far=null;st.say=+d.say;st.mode='said';st.u={...SAY[st.say][1]};st.limSet=true;st.err=null;reset();draw();return;}
+ if(d.tip){st.tip=+d.tip;const z=TIPS()[st.tip];runTip(z[1],z[2]);return keep(draw);}
+ if(d.go){if(d.go==='goal'&&st.u0)st.u={...st.u0};else if(d.go!=='goal'&&st.pu)st.u={...st.pu};
+  if(d.go!=='goal'&&d.go!=='log'&&!st.pu){st.err=problems();if(Object.keys(st.err).length)return toGoal();if(st.u.limit==null)st.u.limit=lim(st.u.m);
+   const p=P();V.gap();if(st.big||(!st.seen&&p.gap>0&&(p.rec==null||p.rec>st.u.limit))){st.done=st.seen=1;st.tab='gap';return draw();}choose();st.done=st.seen=1;}
+  st.tab=d.go;st.ev=null;return draw();}
  if(d.pick){st.pick=d.pick;const y=$('#main').scrollTop;draw();$('#main').scrollTop=y;return;}
  if(d.ev){st.ev=d.ev;st.opt=Math.max(0,W.decide({u:st.u,m:st.m,eq:st.eq},d.ev).opts.findIndex(o=>o.rec));return draw();}
  if(d.o){st.opt=+d.o;const y=$('#main').scrollTop;draw();$('#main').scrollTop=y;return;}
  const now=L('just now','अभी');
- switch(d.a){case'read':doRead();draw();$('#said').scrollIntoView({block:'nearest'});break;
- case'gap':if($('#tx')&&$('#tx').value!==(st.text||EX.bike)){doRead();draw();$('#said').scrollIntoView({block:'nearest'});break;}
-  if($('#f0')){const e=fields();if(e.length){draw();$('#err').textContent=e.join(' ');$('#err').scrollIntoView({block:'nearest'});break;}}else if(st.u0)st.u={...st.u0};st.u0=st.pu=null;st.ok=false;st.seen=1;st.tab='gap';draw();break;
+ switch(d.a){case'gap':if(st.tab==='goal'){st.err=problems();if(Object.keys(st.err).length)return toGoal();if(st.u.limit==null)st.u.limit=lim(st.u.m);}else if(st.u0)st.u={...st.u0};
+  st.done=1;st.u0=st.pu=null;st.err=null;st.ok=false;st.seen=1;st.tab='gap';draw();break;
  case'plan':choose();st.seen=1;st.tab='plan';draw();break;
  case'eq':st.eq=st.eq?0:Math.floor(st.cap/500)*500;{const y=$('#main').scrollTop;draw();$('#main').scrollTop=y;}break;
  case'ok':st.ok=true;st.log.unshift([L(`Plan approved: ${inr(st.m)} a month`,`योजना मंज़ूर: ${inr(st.m)} महीना`),`${esc(nm())}, ${when(st.u.n)} · ${now}`]);st.tab='moments';draw();break;
  case'approve':{const r=W.decide({u:st.u,m:st.m,eq:st.eq},st.ev),o=r.opts[st.opt];st.log.unshift([L(`Approved: ${inr(o.m)} a month, ${when(o.n)}`,`मंज़ूर: ${inr(o.m)} महीना, ${when(o.n)}`),evs().find(z=>z[0]===st.ev)[1]+' · '+now]);st.ev=null;st.tab='log';draw();break;}
  case'noted':st.log.unshift([L('Held steady, no change','टिके रहे, कोई बदलाव नहीं'),evs().find(z=>z[0]===st.ev)[1]+' · '+now]);st.ev=null;draw();break;
- case'notnow':st.log.unshift([L('Asked, not approved. Plan unchanged.','पूछा, मंज़ूर नहीं। योजना वही।'),evs().find(z=>z[0]===st.ev)[1]+' · '+now]);st.ev=null;draw();break;
- case'tip':{st.tip=$('#tp').value;const t=st.tip.toLowerCase();const m=t.match(/(\d{1,3})\s*%/);let w=/everything|all|full|sab|poora|सब|पूरा/.test(t)?1:m?Math.min(1,m[1]/100):1;st.tipR={w,g:/guarantee|double|sure|pakka|गारंटी|दोगुना/.test(t),b:W.backtest(SER,st.u,st.m,w)};draw();break;}}
+ case'notnow':st.log.unshift([L('Asked, not approved. Plan unchanged.','पूछा, मंज़ूर नहीं। योजना वही।'),evs().find(z=>z[0]===st.ev)[1]+' · '+now]);st.ev=null;draw();break;}
 });
 draw();
 </script></body></html>
