@@ -227,7 +227,7 @@ decision(){const u=st.u,k=st.ev,r=W.decide({u,m:st.m,eq:st.eq},k),l=evs().find(z
 <div class="card"><div class="row"><span>${L('Money today','आज का पैसा')}</span><b>${inr(W.sum(x))}</b></div><div class="row"><span>${L('On your date, if nothing changes','यही चला तो तारीख पर')}</span><b>${inr(r.land)}</b></div><div class="row"><span>${L('You need','ज़रूरत')}</span><b>${inr(T)}</b></div><div class="row"><span>${r.short>0?L('Short by','कमी'):L('Spare','अतिरिक्त')}</span><b class="${r.short>0?'r':'g'}">${inr(Math.abs(r.short))}</b></div></div>
 <div class="why ${hold?'hold':''}"><b>${L('Why','क्यों')}</b><br>${why}</div>
 ${r.from?`<div class="ba"><b>${L('Before','पहले')}</b>${mix(r.from)}<b>${L('After your yes','मंज़ूरी के बाद')}</b>${mix(x)}</div>${key()}`:`<h3>${L('Your mix','पैसे का बँटवारा')}</h3>${mix(x)}${key()}`}
-${hold?`<button class="btn" data-a="noted">${L('Okay, got it','ठीक है, समझ गया')}</button>`:r.opts.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="${st.opt===i}">${o.rec?`<span class="tag">${L('suggested','सुझाव')}</span>`:''}<b>${ol(o)[0]}</b><span class="m">${ol(o)[1]}</span></button>`).join('')+`<div class="two"><button class="btn" data-a="approve">${L('Approve this','यह मंज़ूर है')}</button><button class="btn sec" data-a="notnow">${L('Not now','अभी नहीं')}</button></div>`}
+${hold?`<button class="btn" data-a="noted">${L('Okay, got it','ठीक है, समझ आया')}</button>`:r.opts.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="${st.opt===i}">${o.rec?`<span class="tag">${L('suggested','सुझाव')}</span>`:''}<b>${ol(o)[0]}</b><span class="m">${ol(o)[1]}</span></button>`).join('')+`<div class="two"><button class="btn" data-a="approve">${L('Approve this','यह मंज़ूर है')}</button><button class="btn sec" data-a="notnow">${L('Not now','अभी नहीं')}</button></div>`}
 <p class="foot">${L('General guidance from fixed rules. Returns are assumed.','तय नियमों से सामान्य जानकारी। रिटर्न अनुमान है।')}</p>`;},
 tip(){const R=st.tipR,T=TIPS();return `<h2>${L('Got a tip? Check it first.','टिप मिली? पहले जाँचें।')}</h2><p class="m">${L('Tap one. We test it on your goal, not on the market.','एक चुनें। हम इसे आपके लक्ष्य पर परखेंगे।')}</p>${T.map((z,i)=>`<button class="say" data-tip="${i}" aria-pressed="${st.tip===i}">“${z[0]}”</button>`).join('')}
 <h3>${L('Or choose how much goes into equity','या इक्विटी का हिस्सा चुनें')}: <span id="tw">${Math.round((R?R.w:1)*100)}%</span></h3><input id="tr" type="range" min="0" max="100" step="10" value="${R?Math.round(R.w*100):100}" aria-label="${L('Share in equity','इक्विटी का हिस्सा')}">
@@ -275,4 +275,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  case'noted':case'notnow':st.log.unshift({k:d.a,ev:st.ev,infl:st.u.infl});st.ev=null;draw();break;}
 });
 draw();
+// the sample text matters: without it only the Latin part of the font is fetched
+if(document.fonts)for(const w of[400,700])document.fonts.load(w+' 15px "Noto Sans Devanagari"','हिंदी ₹').catch(()=>{});
 </script></body></html>
